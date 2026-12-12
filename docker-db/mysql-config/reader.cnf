@@ -1,0 +1,7 @@
+[mysqld]
+server-id = 2
+gtid_mode = ON
+enforce_gtid_consistency = ON
+relay-log = mysql-relay-log
+bind-address = 0.0.0.0
+# read_only is enabled by setup-replication.sh after init (required for Docker entrypoint)

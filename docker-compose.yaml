@@ -1,11 +1,61 @@
 name: personal
+
 services:
-  mysql:
-    image: 'mysql:8'
+  mysql-writer:
+    image: mysql:8.0
+    container_name: mysql-writer
+    restart: unless-stopped
     environment:
-      - 'MYSQL_DATABASE=config'
-      - 'MYSQL_PASSWORD=secret'
-      - 'MYSQL_ROOT_PASSWORD=root'
-      - 'MYSQL_USER=app_user'
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: config
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: secret
+    volumes:
+      - mysql_writer_data:/var/lib/mysql
+      - ./docker-db/mysql-config/writer.cnf:/etc/mysql/conf.d/writer.cnf:ro
+      - ./docker-db/mysql-init/init-writer.sql:/docker-entrypoint-initdb.d/01-init-writer.sql:ro
+    ports:
+      - "3307:3306"
+    networks:
+      - mysql_rw
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  mysql-reader:
+    image: mysql:8.0
+    container_name: mysql-reader
+    restart: unless-stopped
+    depends_on:
+      mysql-writer:
+        condition: service_healthy
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_WRITER_HOST: mysql-writer
+      MYSQL_REPLICATION_USER: repl
+      MYSQL_REPLICATION_PASSWORD: replpass
+    volumes:
+      - mysql_reader_data:/var/lib/mysql
+      - ./docker-db/mysql-config/reader.cnf:/etc/mysql/conf.d/reader.cnf:ro
+      - ./docker-db/mysql-init/setup-replication.sh:/docker-entrypoint-initdb.d/01-setup-replication.sh:ro
     ports:
       - "3306:3306"
+    networks:
+      - mysql_rw
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  mysql_writer_data:
+  mysql_reader_data:
+
+networks:
+  mysql_rw:
+    driver: bridge
