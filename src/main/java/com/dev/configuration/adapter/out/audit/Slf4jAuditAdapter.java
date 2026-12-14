@@ -2,23 +2,21 @@ package com.dev.configuration.adapter.out.audit;
 
 import com.dev.configuration.application.port.AuditPort;
 import com.dev.configuration.domain.VersionId;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 
+@Slf4j
 @Component
 public class Slf4jAuditAdapter implements AuditPort {
-
-    private static final Logger log = LoggerFactory.getLogger(Slf4jAuditAdapter.class);
 
     @Override
     public void recordPromotion(Long configurationId, VersionId versionId, String promoter, Instant when) {
         log.info(
                 "audit.event=PROMOTE configurationId={} versionId={} promoter={} timestamp={}",
                 configurationId,
-                versionId.value(),
+                versionId.getValue(),
                 promoter,
                 when
         );
@@ -29,7 +27,7 @@ public class Slf4jAuditAdapter implements AuditPort {
         log.info(
                 "audit.event=CREATE configurationId={} versionId={} creator={} timestamp={}",
                 configurationId,
-                versionId.value(),
+                versionId.getValue(),
                 creator,
                 when
         );

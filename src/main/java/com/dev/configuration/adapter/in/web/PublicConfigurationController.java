@@ -1,8 +1,8 @@
 package com.dev.configuration.adapter.in.web;
 
-import com.dev.configuration.application.query.GetPublicConfigQuery;
-import com.dev.configuration.application.query.GetPublicConfigQueryHandler;
-import com.dev.configuration.application.query.PublicConfigResult;
+import com.dev.configuration.application.model.PublicConfigResult;
+import com.dev.configuration.application.usecases.query.dto.GetPublicConfigQuery;
+import com.dev.configuration.application.usecases.query.GetPublicConfigUseCase;
 import com.dev.configuration.domain.RequestContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,14 +22,14 @@ import java.util.Map;
 public class PublicConfigurationController {
 
     private final ContextFactory contextFactory;
-    private final GetPublicConfigQueryHandler getPublicConfigQueryHandler;
+    private final GetPublicConfigUseCase getPublicConfigUseCase;
 
     public PublicConfigurationController(
             ContextFactory contextFactory,
-            GetPublicConfigQueryHandler getPublicConfigQueryHandler
+            GetPublicConfigUseCase getPublicConfigUseCase
     ) {
         this.contextFactory = contextFactory;
-        this.getPublicConfigQueryHandler = getPublicConfigQueryHandler;
+        this.getPublicConfigUseCase = getPublicConfigUseCase;
     }
 
     @GetMapping("/{name}")
@@ -40,7 +40,7 @@ public class PublicConfigurationController {
             @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch
     ) {
         RequestContext context = contextFactory.fromRequest(params, headers);
-        PublicConfigResult result = getPublicConfigQueryHandler.handle(
+        PublicConfigResult result = getPublicConfigUseCase.execute(
                 new GetPublicConfigQuery(name, context, ifNoneMatch)
         );
 

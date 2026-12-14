@@ -4,16 +4,16 @@ import java.util.List;
 import java.util.Objects;
 
 public enum ComparisonType {
-    EQ,
-    GT,
-    LT;
+    Equals,
+    GreaterThan,
+    LessThan;
 
     public boolean test(List<Integer> actual, List<Integer> expected) {
         int comparison = compare(actual, expected);
         return switch (this) {
-            case EQ -> comparison == 0;
-            case GT -> comparison > 0;
-            case LT -> comparison < 0;
+            case Equals -> comparison == 0;
+            case GreaterThan -> comparison > 0;
+            case LessThan -> comparison < 0;
         };
     }
 

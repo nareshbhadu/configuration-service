@@ -1,5 +1,7 @@
 package com.dev.configuration.domain;
 
+import com.dev.configuration.domain.comparison.DummyComparison;
+import lombok.Data;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.NullNode;
 
@@ -10,26 +12,33 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
-public record ConfigurationVersionField(
-        Long id,
-        FieldPath path,
-        List<ConfigurationVersionRule> rules
-) {
+@Data
+public class ConfigurationVersionField {
 
-    public ConfigurationVersionField {
+    private final Long id;
+    private final FieldPath path;
+    private final List<ConfigurationVersionRule> rules;
+
+    public ConfigurationVersionField(
+            Long id,
+            FieldPath path,
+            List<ConfigurationVersionRule> rules
+    ) {
         Objects.requireNonNull(path, "path must not be null");
         Objects.requireNonNull(rules, "rules must not be null");
         Set<Integer> seenOrders = new HashSet<>();
         for (ConfigurationVersionRule rule : rules) {
             Objects.requireNonNull(rule, "rule must not be null");
-            if (!seenOrders.add(rule.ruleOrder())) {
+            if (!seenOrders.add(rule.getRuleOrder())) {
                 throw new IllegalArgumentException(
-                        "Duplicate ruleOrder " + rule.ruleOrder() + " for field path: " + path.dottedKey()
+                        "Duplicate ruleOrder %d for field path: %s".formatted(rule.getRuleOrder(), path.dottedKey())
                 );
             }
         }
-        rules = rules.stream()
-                .sorted(Comparator.comparingInt(ConfigurationVersionRule::ruleOrder))
+        this.id = id;
+        this.path = path;
+        this.rules = rules.stream()
+                .sorted(Comparator.comparingInt(ConfigurationVersionRule::getRuleOrder))
                 .toList();
     }
 

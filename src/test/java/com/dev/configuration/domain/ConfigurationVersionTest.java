@@ -1,5 +1,9 @@
 package com.dev.configuration.domain;
 
+import com.dev.configuration.domain.comparison.ContextValueComparison;
+import com.dev.configuration.domain.comparison.DummyComparison;
+import com.dev.configuration.domain.comparison.SemVerComparison;
+import com.dev.configuration.domain.exception.DuplicateFieldPathException;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.NullNode;
@@ -63,8 +67,8 @@ class ConfigurationVersionTest {
                 )
         );
 
-        assertEquals("a.key", version.fields().get(0).path().dottedKey());
-        assertEquals("z.key", version.fields().get(1).path().dottedKey());
+        assertEquals("a.key", version.getFields().get(0).getPath().dottedKey());
+        assertEquals("z.key", version.getFields().get(1).getPath().dottedKey());
     }
 
     @Test

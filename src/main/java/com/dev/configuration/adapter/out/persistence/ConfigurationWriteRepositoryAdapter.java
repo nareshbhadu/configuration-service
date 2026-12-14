@@ -71,9 +71,9 @@ public class ConfigurationWriteRepositoryAdapter implements ConfigurationWriteRe
     }
 
     @Override
-    public ConfigurationVersion saveVersion(ConfigurationVersion version) {
-        return executeWrite(() -> {
-            ConfigurationEntity configRef = configurationJpaRepository.getReferenceById(version.configurationId());
+    public void saveVersion(ConfigurationVersion version) {
+        executeWrite(() -> {
+            ConfigurationEntity configRef = configurationJpaRepository.getReferenceById(version.getConfigurationId());
             ConfigurationVersionEntity entity = mapper.toEntity(version, configRef);
             ConfigurationVersionEntity saved = configurationVersionJpaRepository.saveAndFlush(entity);
             return mapper.toDomain(saved);
@@ -81,9 +81,9 @@ public class ConfigurationWriteRepositoryAdapter implements ConfigurationWriteRe
     }
 
     @Override
-    public TimelineEntry saveTimelineEntry(TimelineEntry entry) {
-        return executeWrite(() -> {
-            ConfigurationEntity configRef = configurationJpaRepository.getReferenceById(entry.configurationId());
+    public void saveTimelineEntry(TimelineEntry entry) {
+        executeWrite(() -> {
+            ConfigurationEntity configRef = configurationJpaRepository.getReferenceById(entry.getConfigurationId());
             TimelineEntryEntity entity = mapper.toEntity(entry, configRef);
             TimelineEntryEntity saved = timelineEntryJpaRepository.saveAndFlush(entity);
             return mapper.toDomain(saved);
@@ -103,7 +103,7 @@ public class ConfigurationWriteRepositoryAdapter implements ConfigurationWriteRe
             VersionId versionId
     ) {
         return executeWrite(() -> configurationVersionJpaRepository
-                .findByConfigurationIdAndVersion(configurationId, versionId.value())
+                .findByConfigurationIdAndVersion(configurationId, versionId.getValue())
                 .map(mapper::toDomain));
     }
 

@@ -39,3 +39,10 @@ app:
         read-only: true
   cache:
     spec: maximumSize=5000,expireAfterWrite=2m
+  security:
+    jwt:
+      secret: ${JWT_SECRET:change-me-use-env-in-prod-at-least-32-bytes-long}
+      principal-claim: ${JWT_PRINCIPAL_CLAIM:sub}
+logging:
+  level:
+    root: info

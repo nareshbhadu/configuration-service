@@ -1,13 +1,13 @@
 package com.dev.configuration.adapter.in.web;
 
-import com.dev.configuration.adapter.in.web.dto.ComparisonDto;
-import com.dev.configuration.domain.Comparison;
+import com.dev.configuration.adapter.in.web.dto.request.ComparisonDto;
+import com.dev.configuration.domain.comparison.Comparison;
 import com.dev.configuration.domain.ComparisonType;
-import com.dev.configuration.domain.CompositeComparison;
-import com.dev.configuration.domain.ContextValueComparison;
-import com.dev.configuration.domain.DummyComparison;
-import com.dev.configuration.domain.NotComparison;
-import com.dev.configuration.domain.SemVerComparison;
+import com.dev.configuration.domain.comparison.CompositeComparison;
+import com.dev.configuration.domain.comparison.ContextValueComparison;
+import com.dev.configuration.domain.comparison.DummyComparison;
+import com.dev.configuration.domain.comparison.NotComparison;
+import com.dev.configuration.domain.comparison.SemVerComparison;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -46,12 +46,12 @@ class ComparisonDtoTest {
                   "type": "semver",
                   "field": "client-version",
                   "expected": "1.2.3",
-                  "comparator": "EQ"
+                  "comparator": "Equals"
                 }
                 """;
 
         ComparisonDto dto = jsonMapper.readValue(json, ComparisonDto.class);
 
-        assertThat(dto.toDomain()).isEqualTo(new SemVerComparison("client-version", "1.2.3", ComparisonType.EQ));
+        assertThat(dto.toDomain()).isEqualTo(new SemVerComparison("client-version", "1.2.3", ComparisonType.Equals));
     }
 }

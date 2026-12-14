@@ -10,9 +10,9 @@ import com.dev.configuration.adapter.out.persistence.mapper.ConfigurationPersist
 import com.dev.configuration.adapter.out.persistence.routing.ClientDatabaseContextHolder;
 import com.dev.configuration.adapter.out.persistence.routing.DatabaseConnection;
 import com.dev.configuration.application.port.ConfigurationReadRepository;
-import com.dev.configuration.application.query.PagedResult;
-import com.dev.configuration.application.query.SpecSummary;
-import com.dev.configuration.application.query.VersionOverview;
+import com.dev.configuration.application.model.PagedResult;
+import com.dev.configuration.application.model.SpecSummary;
+import com.dev.configuration.application.model.VersionOverview;
 import com.dev.configuration.domain.Configuration;
 import com.dev.configuration.domain.ConfigurationVersion;
 import com.dev.configuration.domain.TimelineEntry;
@@ -91,7 +91,7 @@ public class ConfigurationReadRepositoryAdapter implements ConfigurationReadRepo
                                 return Optional.empty();
                             }
                             return configurationVersionJpaRepository
-                                    .findByConfigurationIdAndVersion(config.getId(), latestVersionId.value())
+                                    .findByConfigurationIdAndVersion(config.getId(), latestVersionId.getValue())
                                     .map(mapper::toDomain);
                         })));
     }
@@ -140,7 +140,7 @@ public class ConfigurationReadRepositoryAdapter implements ConfigurationReadRepo
     @Override
     public Optional<ConfigurationVersion> findVersionById(Long configurationId, VersionId versionId) {
         return executeRead(() -> configurationVersionJpaRepository
-                .findByConfigurationIdAndVersion(configurationId, versionId.value())
+                .findByConfigurationIdAndVersion(configurationId, versionId.getValue())
                 .map(mapper::toDomain));
     }
 
@@ -152,7 +152,7 @@ public class ConfigurationReadRepositoryAdapter implements ConfigurationReadRepo
                         return Optional.empty();
                     }
                     return configurationVersionJpaRepository
-                            .findByConfigurationIdAndVersion(configurationId, latestVersionId.value())
+                            .findByConfigurationIdAndVersion(configurationId, latestVersionId.getValue())
                             .map(mapper::toVersionOverview);
                 })
                 .orElse(null);

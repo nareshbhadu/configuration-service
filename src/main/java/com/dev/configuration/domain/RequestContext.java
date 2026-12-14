@@ -1,14 +1,19 @@
 package com.dev.configuration.domain;
 
+import lombok.Data;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public record RequestContext(Map<String, String> values) {
+@Data
+public class RequestContext {
 
-    public RequestContext {
-        values = values == null
+    private final Map<String, String> values;
+
+    public RequestContext(Map<String, String> values) {
+        this.values = values == null
                 ? Map.of()
                 : Collections.unmodifiableMap(new LinkedHashMap<>(values));
     }

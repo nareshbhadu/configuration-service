@@ -1,20 +1,25 @@
 package com.dev.configuration.domain;
 
+import lombok.Data;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-public record FieldPath(List<FieldPathSegment> segments) {
+@Data
+public class FieldPath {
 
-    public FieldPath {
+    private final List<FieldPathSegment> segments;
+
+    public FieldPath(List<FieldPathSegment> segments) {
         Objects.requireNonNull(segments, "FieldPath segments must not be null");
         if (segments.isEmpty()) {
             throw new IllegalArgumentException("FieldPath must contain at least one segment");
         }
-        segments = segments.stream()
+        this.segments = segments.stream()
                 .map(segment -> Objects.requireNonNull(segment, "FieldPath segment must not be null"))
-                .sorted(Comparator.comparingInt(FieldPathSegment::order))
+                .sorted(Comparator.comparingInt(FieldPathSegment::getOrder))
                 .toList();
     }
 
@@ -28,7 +33,7 @@ public record FieldPath(List<FieldPathSegment> segments) {
     }
 
     public List<String> rawValues() {
-        return segments.stream().map(FieldPathSegment::value).toList();
+        return segments.stream().map(FieldPathSegment::getValue).toList();
     }
 
     public String dottedKey() {

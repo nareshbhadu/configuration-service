@@ -1,8 +1,8 @@
 package com.dev.configuration.application.port;
 
-import com.dev.configuration.application.query.PagedResult;
-import com.dev.configuration.application.query.SpecSummary;
-import com.dev.configuration.application.query.VersionOverview;
+import com.dev.configuration.application.model.PagedResult;
+import com.dev.configuration.application.model.SpecSummary;
+import com.dev.configuration.application.model.VersionOverview;
 import com.dev.configuration.domain.Configuration;
 import com.dev.configuration.domain.ConfigurationVersion;
 import com.dev.configuration.domain.TimelineEntry;

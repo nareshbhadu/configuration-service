@@ -1,5 +1,7 @@
 package com.dev.configuration.domain;
 
+import com.dev.configuration.domain.exception.ConfigurationAlreadyDeletedException;
+import com.dev.configuration.domain.exception.InvalidVersionException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -36,12 +38,12 @@ class ConfigurationTest {
         config.addVersion(v2);
 
         TimelineEntry entry1 = config.promote(VersionId.of("v1"), "alice", T1);
-        assertEquals(10L, entry1.configurationId());
-        assertEquals(VersionId.of("v1"), entry1.versionId());
+        assertEquals(10L, entry1.getConfigurationId());
+        assertEquals(VersionId.of("v1"), entry1.getVersionId());
         assertEquals(Optional.of(VersionId.of("v1")), config.currentVersionId());
 
         TimelineEntry entry2 = config.promote(VersionId.of("v2"), "bob", T2);
-        assertEquals(VersionId.of("v2"), entry2.versionId());
+        assertEquals(VersionId.of("v2"), entry2.getVersionId());
         assertEquals(Optional.of(VersionId.of("v2")), config.currentVersionId());
     }
 
@@ -75,8 +77,8 @@ class ConfigurationTest {
         config.promote(VersionId.of("v1"), "alice", T1);
 
         TimelineEntry tombstone = config.tombstone("ops", T2);
-        assertEquals(VersionId.TOMBSTONE, tombstone.versionId());
-        assertEquals("ops", tombstone.promoter());
+        assertEquals(VersionId.TOMBSTONE, tombstone.getVersionId());
+        assertEquals("ops", tombstone.getPromoter());
         assertTrue(config.isTombstoned());
         assertTrue(config.currentVersionId().isEmpty());
 

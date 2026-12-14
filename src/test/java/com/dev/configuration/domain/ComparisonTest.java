@@ -1,5 +1,11 @@
 package com.dev.configuration.domain;
 
+import com.dev.configuration.domain.comparison.Comparison;
+import com.dev.configuration.domain.comparison.CompositeComparison;
+import com.dev.configuration.domain.comparison.ContextValueComparison;
+import com.dev.configuration.domain.comparison.DummyComparison;
+import com.dev.configuration.domain.comparison.NotComparison;
+import com.dev.configuration.domain.comparison.SemVerComparison;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

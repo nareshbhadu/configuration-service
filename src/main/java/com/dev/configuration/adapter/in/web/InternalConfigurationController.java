@@ -1,38 +1,39 @@
 package com.dev.configuration.adapter.in.web;
 
-import com.dev.configuration.adapter.in.web.dto.ConfigurationVersionResponse;
-import com.dev.configuration.adapter.in.web.dto.CreateConfigurationVersionRequest;
-import com.dev.configuration.adapter.in.web.dto.PagedResponse;
-import com.dev.configuration.adapter.in.web.dto.PromoteVersionRequest;
-import com.dev.configuration.adapter.in.web.dto.SpecOverviewResponse;
-import com.dev.configuration.adapter.in.web.dto.SpecSummaryResponse;
-import com.dev.configuration.adapter.in.web.dto.TimelineEntryResponse;
-import com.dev.configuration.adapter.in.web.dto.UpdatePathValueRequest;
-import com.dev.configuration.adapter.in.web.dto.VersionIdResponse;
-import com.dev.configuration.adapter.in.web.dto.VersionOverviewResponse;
-import com.dev.configuration.application.command.CreateConfigurationVersionCommandHandler;
-import com.dev.configuration.application.command.PromoteVersionCommand;
-import com.dev.configuration.application.command.PromoteVersionCommandHandler;
-import com.dev.configuration.application.command.TombstoneConfigurationCommand;
-import com.dev.configuration.application.command.TombstoneConfigurationCommandHandler;
-import com.dev.configuration.application.command.UpdatePathValueCommand;
-import com.dev.configuration.application.command.UpdatePathValueCommandHandler;
-import com.dev.configuration.application.query.EvaluateVersionQuery;
-import com.dev.configuration.application.query.EvaluateVersionQueryHandler;
-import com.dev.configuration.application.query.GetSpecOverviewQuery;
-import com.dev.configuration.application.query.GetSpecOverviewQueryHandler;
-import com.dev.configuration.application.query.GetTimelineQuery;
-import com.dev.configuration.application.query.GetTimelineQueryHandler;
-import com.dev.configuration.application.query.GetVersionQuery;
-import com.dev.configuration.application.query.GetVersionQueryHandler;
-import com.dev.configuration.application.query.ListSpecsQuery;
-import com.dev.configuration.application.query.ListSpecsQueryHandler;
-import com.dev.configuration.application.query.ListVersionsQuery;
-import com.dev.configuration.application.query.ListVersionsQueryHandler;
-import com.dev.configuration.application.query.PagedResult;
-import com.dev.configuration.application.query.SpecOverviewResult;
-import com.dev.configuration.application.query.SpecSummary;
-import com.dev.configuration.application.query.VersionOverview;
+import com.dev.configuration.adapter.in.web.dto.request.CreateConfigurationVersionRequest;
+import com.dev.configuration.adapter.in.web.dto.request.PromoteVersionRequest;
+import com.dev.configuration.adapter.in.web.dto.request.UpdatePathValueRequest;
+import com.dev.configuration.adapter.in.web.dto.response.ConfigurationVersionResponse;
+import com.dev.configuration.adapter.in.web.dto.response.PagedResponse;
+import com.dev.configuration.adapter.in.web.dto.response.SpecOverviewResponse;
+import com.dev.configuration.adapter.in.web.dto.response.SpecSummaryResponse;
+import com.dev.configuration.adapter.in.web.dto.response.TimelineEntryResponse;
+import com.dev.configuration.adapter.in.web.dto.response.VersionIdResponse;
+import com.dev.configuration.adapter.in.web.dto.response.VersionOverviewResponse;
+import com.dev.configuration.adapter.in.web.security.SecurityPrincipalResolver;
+import com.dev.configuration.application.model.PagedResult;
+import com.dev.configuration.application.model.SpecOverviewResult;
+import com.dev.configuration.application.model.SpecSummary;
+import com.dev.configuration.application.model.VersionOverview;
+import com.dev.configuration.application.usecases.command.CreateConfigurationVersionUseCase;
+import com.dev.configuration.application.usecases.query.dto.EvaluateVersionQuery;
+import com.dev.configuration.application.usecases.query.EvaluateVersionUseCase;
+import com.dev.configuration.application.usecases.query.dto.GetSpecOverviewQuery;
+import com.dev.configuration.application.usecases.query.GetSpecOverviewUseCase;
+import com.dev.configuration.application.usecases.query.dto.GetTimelineQuery;
+import com.dev.configuration.application.usecases.query.GetTimelineUseCase;
+import com.dev.configuration.application.usecases.query.dto.GetVersionQuery;
+import com.dev.configuration.application.usecases.query.GetVersionUseCase;
+import com.dev.configuration.application.usecases.query.dto.ListSpecsQuery;
+import com.dev.configuration.application.usecases.query.ListSpecsUseCase;
+import com.dev.configuration.application.usecases.query.dto.ListVersionsQuery;
+import com.dev.configuration.application.usecases.query.ListVersionsUseCase;
+import com.dev.configuration.application.usecases.command.dto.PromoteVersionCommand;
+import com.dev.configuration.application.usecases.command.PromoteVersionUseCase;
+import com.dev.configuration.application.usecases.command.dto.TombstoneConfigurationCommand;
+import com.dev.configuration.application.usecases.command.TombstoneConfigurationUseCase;
+import com.dev.configuration.application.usecases.command.dto.UpdatePathValueCommand;
+import com.dev.configuration.application.usecases.command.UpdatePathValueUseCase;
 import com.dev.configuration.domain.ConfigurationVersion;
 import com.dev.configuration.domain.RequestContext;
 import com.dev.configuration.domain.TimelineEntry;
@@ -62,43 +63,46 @@ public class InternalConfigurationController {
 
     private final ContextFactory contextFactory;
     private final JsonMapper jsonMapper;
-    private final CreateConfigurationVersionCommandHandler createVersionHandler;
-    private final UpdatePathValueCommandHandler updatePathValueHandler;
-    private final PromoteVersionCommandHandler promoteVersionHandler;
-    private final TombstoneConfigurationCommandHandler tombstoneHandler;
-    private final ListSpecsQueryHandler listSpecsHandler;
-    private final GetSpecOverviewQueryHandler getSpecOverviewHandler;
-    private final GetTimelineQueryHandler getTimelineHandler;
-    private final ListVersionsQueryHandler listVersionsHandler;
-    private final GetVersionQueryHandler getVersionHandler;
-    private final EvaluateVersionQueryHandler evaluateVersionHandler;
+    private final SecurityPrincipalResolver principalResolver;
+    private final CreateConfigurationVersionUseCase createVersionUseCase;
+    private final UpdatePathValueUseCase updatePathValueUseCase;
+    private final PromoteVersionUseCase promoteVersionUseCase;
+    private final TombstoneConfigurationUseCase tombstoneUseCase;
+    private final ListSpecsUseCase listSpecsUseCase;
+    private final GetSpecOverviewUseCase getSpecOverviewUseCase;
+    private final GetTimelineUseCase getTimelineUseCase;
+    private final ListVersionsUseCase listVersionsUseCase;
+    private final GetVersionUseCase getVersionUseCase;
+    private final EvaluateVersionUseCase evaluateVersionUseCase;
 
     public InternalConfigurationController(
             ContextFactory contextFactory,
             JsonMapper jsonMapper,
-            CreateConfigurationVersionCommandHandler createVersionHandler,
-            UpdatePathValueCommandHandler updatePathValueHandler,
-            PromoteVersionCommandHandler promoteVersionHandler,
-            TombstoneConfigurationCommandHandler tombstoneHandler,
-            ListSpecsQueryHandler listSpecsHandler,
-            GetSpecOverviewQueryHandler getSpecOverviewHandler,
-            GetTimelineQueryHandler getTimelineHandler,
-            ListVersionsQueryHandler listVersionsHandler,
-            GetVersionQueryHandler getVersionHandler,
-            EvaluateVersionQueryHandler evaluateVersionHandler
+            SecurityPrincipalResolver principalResolver,
+            CreateConfigurationVersionUseCase createVersionUseCase,
+            UpdatePathValueUseCase updatePathValueUseCase,
+            PromoteVersionUseCase promoteVersionUseCase,
+            TombstoneConfigurationUseCase tombstoneUseCase,
+            ListSpecsUseCase listSpecsUseCase,
+            GetSpecOverviewUseCase getSpecOverviewUseCase,
+            GetTimelineUseCase getTimelineUseCase,
+            ListVersionsUseCase listVersionsUseCase,
+            GetVersionUseCase getVersionUseCase,
+            EvaluateVersionUseCase evaluateVersionUseCase
     ) {
         this.contextFactory = contextFactory;
         this.jsonMapper = jsonMapper;
-        this.createVersionHandler = createVersionHandler;
-        this.updatePathValueHandler = updatePathValueHandler;
-        this.promoteVersionHandler = promoteVersionHandler;
-        this.tombstoneHandler = tombstoneHandler;
-        this.listSpecsHandler = listSpecsHandler;
-        this.getSpecOverviewHandler = getSpecOverviewHandler;
-        this.getTimelineHandler = getTimelineHandler;
-        this.listVersionsHandler = listVersionsHandler;
-        this.getVersionHandler = getVersionHandler;
-        this.evaluateVersionHandler = evaluateVersionHandler;
+        this.principalResolver = principalResolver;
+        this.createVersionUseCase = createVersionUseCase;
+        this.updatePathValueUseCase = updatePathValueUseCase;
+        this.promoteVersionUseCase = promoteVersionUseCase;
+        this.tombstoneUseCase = tombstoneUseCase;
+        this.listSpecsUseCase = listSpecsUseCase;
+        this.getSpecOverviewUseCase = getSpecOverviewUseCase;
+        this.getTimelineUseCase = getTimelineUseCase;
+        this.listVersionsUseCase = listVersionsUseCase;
+        this.getVersionUseCase = getVersionUseCase;
+        this.evaluateVersionUseCase = evaluateVersionUseCase;
     }
 
     @GetMapping("/configuration-specs")
@@ -107,13 +111,13 @@ public class InternalConfigurationController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String sortBy
     ) {
-        PagedResult<SpecSummary> result = listSpecsHandler.handle(new ListSpecsQuery(page, size, sortBy));
+        PagedResult<SpecSummary> result = listSpecsUseCase.execute(new ListSpecsQuery(page, size, sortBy));
         return ResponseEntity.ok(PagedResponse.from(result, SpecSummaryResponse::from));
     }
 
     @GetMapping("/configuration-spec/{name}")
     public ResponseEntity<SpecOverviewResponse> getSpecOverview(@PathVariable String name) {
-        SpecOverviewResult result = getSpecOverviewHandler.handle(new GetSpecOverviewQuery(name));
+        SpecOverviewResult result = getSpecOverviewUseCase.execute(new GetSpecOverviewQuery(name));
         return ResponseEntity.ok(SpecOverviewResponse.from(result, jsonMapper));
     }
 
@@ -124,7 +128,7 @@ public class InternalConfigurationController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String sortBy
     ) {
-        PagedResult<TimelineEntry> result = getTimelineHandler.handle(new GetTimelineQuery(name, page, size, sortBy));
+        PagedResult<TimelineEntry> result = getTimelineUseCase.execute(new GetTimelineQuery(name, page, size, sortBy));
         return ResponseEntity.ok(PagedResponse.from(result, TimelineEntryResponse::from));
     }
 
@@ -135,7 +139,7 @@ public class InternalConfigurationController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String sortBy
     ) {
-        PagedResult<VersionOverview> result = listVersionsHandler.handle(new ListVersionsQuery(name, page, size, sortBy));
+        PagedResult<VersionOverview> result = listVersionsUseCase.execute(new ListVersionsQuery(name, page, size, sortBy));
         return ResponseEntity.ok(PagedResponse.from(result, VersionOverviewResponse::from));
     }
 
@@ -144,7 +148,7 @@ public class InternalConfigurationController {
             @PathVariable String name,
             @PathVariable String versionId
     ) {
-        ConfigurationVersion version = getVersionHandler.handle(new GetVersionQuery(name, VersionId.of(versionId)));
+        ConfigurationVersion version = getVersionUseCase.execute(new GetVersionQuery(name, VersionId.of(versionId)));
         return ResponseEntity.ok(ConfigurationVersionResponse.from(version, jsonMapper));
     }
 
@@ -156,7 +160,7 @@ public class InternalConfigurationController {
             @RequestHeader Map<String, String> headers
     ) {
         RequestContext context = contextFactory.fromRequest(params, headers);
-        JsonNode evaluated = evaluateVersionHandler.handle(
+        JsonNode evaluated = evaluateVersionUseCase.execute(
                 new EvaluateVersionQuery(name, VersionId.of(versionId), context)
         );
         return ResponseEntity.ok(evaluated);
@@ -166,7 +170,8 @@ public class InternalConfigurationController {
     public ResponseEntity<VersionIdResponse> createVersion(
             @Valid @RequestBody CreateConfigurationVersionRequest request
     ) {
-        VersionId versionId = createVersionHandler.handle(request.toCommand());
+        String creator = principalResolver.resolveCurrentPrincipal();
+        VersionId versionId = createVersionUseCase.execute(request.toCommand(creator));
         return ResponseEntity.status(HttpStatus.CREATED).body(VersionIdResponse.from(versionId));
     }
 
@@ -175,8 +180,9 @@ public class InternalConfigurationController {
             @PathVariable String name,
             @Valid @RequestBody PromoteVersionRequest request
     ) {
-        promoteVersionHandler.handle(
-                new PromoteVersionCommand(name, VersionId.of(request.versionId()), request.promoter())
+        String promoter = principalResolver.resolveCurrentPrincipal();
+        promoteVersionUseCase.execute(
+                new PromoteVersionCommand(name, VersionId.of(request.versionId()), promoter)
         );
         return ResponseEntity.noContent().build();
     }
@@ -186,13 +192,14 @@ public class InternalConfigurationController {
             @PathVariable String name,
             @Valid @RequestBody UpdatePathValueRequest request
     ) {
-        VersionId versionId = updatePathValueHandler.handle(
+        String actor = principalResolver.resolveCurrentPrincipal();
+        VersionId versionId = updatePathValueUseCase.execute(
                 new UpdatePathValueCommand(
                         name,
                         request.path(),
                         request.value(),
                         request.siteCode(),
-                        request.actor(),
+                        actor,
                         request.description()
                 )
         );
@@ -200,15 +207,9 @@ public class InternalConfigurationController {
     }
 
     @DeleteMapping("/configuration-spec/{name}")
-    public ResponseEntity<Void> tombstoneConfiguration(
-            @PathVariable String name,
-            @RequestParam(required = false) String actor,
-            @RequestHeader(value = "X-Actor", required = false) String actorHeader
-    ) {
-        String resolvedActor = (actor != null && !actor.isBlank())
-                ? actor
-                : (actorHeader != null && !actorHeader.isBlank() ? actorHeader : "system");
-        tombstoneHandler.handle(new TombstoneConfigurationCommand(name, resolvedActor));
+    public ResponseEntity<Void> tombstoneConfiguration(@PathVariable String name) {
+        String actor = principalResolver.resolveCurrentPrincipal();
+        tombstoneUseCase.execute(new TombstoneConfigurationCommand(name, actor));
         return ResponseEntity.noContent().build();
     }
 }

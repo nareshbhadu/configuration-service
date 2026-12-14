@@ -6,7 +6,7 @@ import com.dev.configuration.adapter.out.persistence.entity.ConfigurationVersion
 import com.dev.configuration.adapter.out.persistence.entity.ConfigurationVersionRuleEntity;
 import com.dev.configuration.adapter.out.persistence.entity.FieldPathSegmentEntity;
 import com.dev.configuration.adapter.out.persistence.entity.TimelineEntryEntity;
-import com.dev.configuration.application.query.VersionOverview;
+import com.dev.configuration.application.model.VersionOverview;
 import com.dev.configuration.domain.Configuration;
 import com.dev.configuration.domain.ConfigurationVersion;
 import com.dev.configuration.domain.ConfigurationVersionField;
@@ -91,26 +91,26 @@ public class ConfigurationPersistenceMapper {
 
     public ConfigurationVersionEntity toEntity(ConfigurationVersion version, ConfigurationEntity configurationRef) {
         ConfigurationVersionEntity entity = new ConfigurationVersionEntity();
-        entity.setId(version.id());
-        entity.setVersion(version.versionId().value());
+        entity.setId(version.getId());
+        entity.setVersion(version.getVersionId().getValue());
         entity.setConfiguration(configurationRef);
-        entity.setCreator(version.creator());
-        entity.setDescription(version.description());
-        entity.setCreatedAt(version.createdAt());
+        entity.setCreator(version.getCreator());
+        entity.setDescription(version.getDescription());
+        entity.setCreatedAt(version.getCreatedAt());
 
-        for (ConfigurationVersionField field : version.fields()) {
+        for (ConfigurationVersionField field : version.getFields()) {
             ConfigurationVersionFieldEntity fieldEntity = new ConfigurationVersionFieldEntity();
-            fieldEntity.setId(field.id());
+            fieldEntity.setId(field.getId());
 
-            for (FieldPathSegment segment : field.path().segments()) {
-                fieldEntity.addPathSegment(new FieldPathSegmentEntity(segment.order(), segment.value()));
+            for (FieldPathSegment segment : field.getPath().getSegments()) {
+                fieldEntity.addPathSegment(new FieldPathSegmentEntity(segment.getOrder(), segment.getValue()));
             }
-            for (ConfigurationVersionRule rule : field.rules()) {
+            for (ConfigurationVersionRule rule : field.getRules()) {
                 ConfigurationVersionRuleEntity ruleEntity = new ConfigurationVersionRuleEntity();
-                ruleEntity.setId(rule.id());
-                ruleEntity.setRuleOrder(rule.ruleOrder());
-                ruleEntity.setValue(rule.rawJsonValue());
-                ruleEntity.setComparisonJson(comparisonJsonMapper.toJson(rule.comparison()));
+                ruleEntity.setId(rule.getId());
+                ruleEntity.setRuleOrder(rule.getRuleOrder());
+                ruleEntity.setValue(rule.getRawJsonValue());
+                ruleEntity.setComparisonJson(comparisonJsonMapper.toJson(rule.getComparison()));
                 fieldEntity.addRule(ruleEntity);
             }
             entity.addField(fieldEntity);
@@ -120,11 +120,11 @@ public class ConfigurationPersistenceMapper {
 
     public TimelineEntryEntity toEntity(TimelineEntry entry, ConfigurationEntity configurationRef) {
         TimelineEntryEntity entity = new TimelineEntryEntity();
-        entity.setId(entry.id());
+        entity.setId(entry.getId());
         entity.setConfiguration(configurationRef);
-        entity.setAppliedAt(entry.appliedAt());
-        entity.setPromoter(entry.promoter());
-        entity.setVersion(entry.versionId().value());
+        entity.setAppliedAt(entry.getAppliedAt());
+        entity.setPromoter(entry.getPromoter());
+        entity.setVersion(entry.getVersionId().getValue());
         return entity;
     }
 }

@@ -43,7 +43,7 @@ public class ContextFactory {
         Map<String, String> safeParams = queryParams == null ? Map.of() : queryParams;
         if (safeParams.size() >= MAX_QUERY_PARAMS) {
             throw new IllegalArgumentException(
-                    "Too many query parameters: " + safeParams.size() + " (must be fewer than " + MAX_QUERY_PARAMS + ")"
+                    "Too many query parameters: %d (must be fewer than %d)".formatted(safeParams.size(), MAX_QUERY_PARAMS)
             );
         }
 

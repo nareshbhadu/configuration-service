@@ -21,9 +21,9 @@ public class EtagCalculator {
         RequestContext effectiveContext = context == null ? RequestContext.empty() : context;
 
         MessageDigest digest = createSha1Digest();
-        digest.update(versionId.value().getBytes(StandardCharsets.UTF_8));
+        digest.update(versionId.getValue().getBytes(StandardCharsets.UTF_8));
 
-        effectiveContext.values().entrySet().stream()
+        effectiveContext.getValues().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> digest.update(
                         ("\n" + entry.getKey() + "\n" + entry.getValue()).getBytes(StandardCharsets.UTF_8)));

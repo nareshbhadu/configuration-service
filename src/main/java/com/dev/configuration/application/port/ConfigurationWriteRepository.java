@@ -13,9 +13,9 @@ public interface ConfigurationWriteRepository {
 
     Configuration save(Configuration configuration);
 
-    ConfigurationVersion saveVersion(ConfigurationVersion version);
+    void saveVersion(ConfigurationVersion version);
 
-    TimelineEntry saveTimelineEntry(TimelineEntry entry);
+    void saveTimelineEntry(TimelineEntry entry);
 
     Optional<TimelineEntry> findLatestTimelineEntry(Long configurationId);
 

@@ -1,14 +1,20 @@
 package com.dev.configuration.domain;
 
+import lombok.Data;
+
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public record FieldPathSegment(int order, String value) {
+@Data
+public class FieldPathSegment {
 
     private static final Pattern ARRAY_KEY_PATTERN = Pattern.compile("^(.+)\\[(\\d+)\\]$");
 
-    public FieldPathSegment {
+    private final int order;
+    private final String value;
+
+    public FieldPathSegment(int order, String value) {
         if (order < 0) {
             throw new IllegalArgumentException("Segment order must be non-negative");
         }
@@ -16,6 +22,8 @@ public record FieldPathSegment(int order, String value) {
         if (value.isBlank()) {
             throw new IllegalArgumentException("Segment value must not be blank");
         }
+        this.order = order;
+        this.value = value;
     }
 
     public boolean isArrayExpression() {

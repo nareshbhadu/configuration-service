@@ -1,12 +1,12 @@
 package com.dev.configuration.adapter.out.persistence.mapper;
 
-import com.dev.configuration.domain.Comparison;
+import com.dev.configuration.domain.comparison.Comparison;
 import com.dev.configuration.domain.ComparisonType;
-import com.dev.configuration.domain.CompositeComparison;
-import com.dev.configuration.domain.ContextValueComparison;
-import com.dev.configuration.domain.DummyComparison;
-import com.dev.configuration.domain.NotComparison;
-import com.dev.configuration.domain.SemVerComparison;
+import com.dev.configuration.domain.comparison.CompositeComparison;
+import com.dev.configuration.domain.comparison.ContextValueComparison;
+import com.dev.configuration.domain.comparison.DummyComparison;
+import com.dev.configuration.domain.comparison.NotComparison;
+import com.dev.configuration.domain.comparison.SemVerComparison;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -42,28 +42,28 @@ public class ComparisonJsonMapper {
         switch (comparison) {
             case DummyComparison dummy -> {
                 node.put("type", DummyComparison.TYPE);
-                node.put("result", dummy.result());
+                node.put("result", dummy.isResult());
             }
             case ContextValueComparison ctx -> {
                 node.put("type", ContextValueComparison.TYPE);
-                node.put("key", ctx.key());
-                node.put("expected", ctx.expected());
+                node.put("key", ctx.getKey());
+                node.put("expected", ctx.getExpected());
             }
             case SemVerComparison semVer -> {
                 node.put("type", SemVerComparison.TYPE);
-                node.put("field", semVer.field());
-                node.put("expected", semVer.expected());
-                node.put("comparator", semVer.comparator().name());
+                node.put("field", semVer.getField());
+                node.put("expected", semVer.getExpected());
+                node.put("comparator", semVer.getComparator().name());
             }
             case NotComparison not -> {
                 node.put("type", NotComparison.TYPE);
-                node.set("not", toJsonNode(not.not()));
+                node.set("not", toJsonNode(not.getNot()));
             }
             case CompositeComparison composite -> {
                 node.put("type", CompositeComparison.TYPE);
-                node.put("and", composite.and());
+                node.put("and", composite.isAnd());
                 ArrayNode children = jsonMapper.createArrayNode();
-                for (Comparison child : composite.comparisons()) {
+                for (Comparison child : composite.getComparisons()) {
                     children.add(toJsonNode(child));
                 }
                 node.set("comparisons", children);

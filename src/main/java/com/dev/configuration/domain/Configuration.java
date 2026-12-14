@@ -1,5 +1,11 @@
 package com.dev.configuration.domain;
 
+import com.dev.configuration.domain.exception.ConfigurationAlreadyDeletedException;
+import com.dev.configuration.domain.exception.InvalidVersionException;
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.Getter;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,11 +13,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+@Data
 public class Configuration {
 
     private final Long id;
     private final String name;
+    @Getter(AccessLevel.NONE)
     private final List<ConfigurationVersion> versions;
+    @Getter(AccessLevel.NONE)
     private final List<TimelineEntry> timeline;
 
     private Configuration(
@@ -43,14 +52,6 @@ public class Configuration {
         return new Configuration(id, name, versions, timeline);
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
     public List<ConfigurationVersion> getVersions() {
         return Collections.unmodifiableList(versions);
     }
@@ -61,13 +62,13 @@ public class Configuration {
 
     public void addVersion(ConfigurationVersion version) {
         Objects.requireNonNull(version, "version must not be null");
-        if (version.versionId().isTombstone()) {
+        if (version.getVersionId().isTombstone()) {
             throw new InvalidVersionException("Cannot add tombstone as a configuration version");
         }
         boolean exists = versions.stream()
-                .anyMatch(existing -> existing.versionId().equals(version.versionId()));
+                .anyMatch(existing -> existing.getVersionId().equals(version.getVersionId()));
         if (exists) {
-            throw new InvalidVersionException("Version already exists: " + version.versionId().value());
+            throw new InvalidVersionException("Version already exists: " + version.getVersionId().getValue());
         }
         versions.add(version);
     }
@@ -83,9 +84,9 @@ public class Configuration {
             throw new InvalidVersionException("Cannot promote tombstone version; use tombstone() instead");
         }
         boolean exists = versions.stream()
-                .anyMatch(version -> version.versionId().equals(versionId));
+                .anyMatch(version -> version.getVersionId().equals(versionId));
         if (!exists) {
-            throw new InvalidVersionException("Version does not exist: " + versionId.value());
+            throw new InvalidVersionException("Version does not exist: " + versionId.getValue());
         }
         TimelineEntry entry = TimelineEntry.create(this.id, appliedAt, promoter, versionId);
         timeline.add(entry);
@@ -108,13 +109,13 @@ public class Configuration {
 
     public Optional<VersionId> currentVersionId() {
         return latestTimelineEntry()
-                .map(TimelineEntry::versionId)
+                .map(TimelineEntry::getVersionId)
                 .filter(versionId -> !versionId.isTombstone());
     }
 
     public boolean isTombstoned() {
         return latestTimelineEntry()
-                .map(entry -> entry.versionId().isTombstone())
+                .map(entry -> entry.getVersionId().isTombstone())
                 .orElse(false);
     }
 
@@ -122,10 +123,10 @@ public class Configuration {
         if (timeline.isEmpty()) {
             return Optional.empty();
         }
-        TimelineEntry latest = timeline.get(0);
+        TimelineEntry latest = timeline.getFirst();
         for (int i = 1; i < timeline.size(); i++) {
             TimelineEntry candidate = timeline.get(i);
-            if (!candidate.appliedAt().isBefore(latest.appliedAt())) {
+            if (!candidate.getAppliedAt().isBefore(latest.getAppliedAt())) {
                 latest = candidate;
             }
         }

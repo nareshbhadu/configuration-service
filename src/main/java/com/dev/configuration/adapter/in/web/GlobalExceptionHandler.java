@@ -1,10 +1,10 @@
 package com.dev.configuration.adapter.in.web;
 
-import com.dev.configuration.adapter.in.web.dto.ErrorResponse;
-import com.dev.configuration.domain.ConfigurationAlreadyDeletedException;
-import com.dev.configuration.domain.ConfigurationNotFoundException;
-import com.dev.configuration.domain.DuplicateFieldPathException;
-import com.dev.configuration.domain.InvalidVersionException;
+import com.dev.configuration.adapter.in.web.dto.response.ErrorResponse;
+import com.dev.configuration.domain.exception.ConfigurationAlreadyDeletedException;
+import com.dev.configuration.domain.exception.ConfigurationNotFoundException;
+import com.dev.configuration.domain.exception.DuplicateFieldPathException;
+import com.dev.configuration.domain.exception.InvalidVersionException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
